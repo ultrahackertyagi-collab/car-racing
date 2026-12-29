@@ -250,6 +250,9 @@ select.inp{appearance:none}
 .nitro-bar{height:9px;border-radius:99px;background:rgba(255,255,255,.15);margin-top:7px;overflow:hidden;width:110px}
 .nitro-bar i{display:block;height:100%;width:50%;background:linear-gradient(90deg,#00e5ff,#7c5cff);border-radius:99px;transition:width .1s}
 .hud-btn{pointer-events:auto;background:rgba(5,6,18,.72);border:1px solid rgba(255,255,255,.18);border-radius:13px;width:46px;font-size:18px;color:#fff}
+.hud-btn.on{background:rgba(46,230,107,.35);border-color:rgba(46,230,107,.7)}
+#btnAutoGas{width:auto;padding:0 11px;font-size:11px;font-family:'Inter';font-weight:900;letter-spacing:.02em}
+#raceHint{position:absolute;top:96px;left:50%;transform:translateX(-50%);background:rgba(5,6,18,.72);border:1px solid rgba(0,229,255,.35);color:#bdf3ff;border-radius:999px;padding:7px 16px;font-family:'Inter';font-size:12.5px;font-weight:800;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
 .hud-progress{position:absolute;top:64px;left:50%;transform:translateX(-50%);width:min(420px,44%);height:9px;border-radius:99px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.25)}
 .hud-progress i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:99px}
 .hud-progress span{position:absolute;top:-13px;left:0%;font-size:17px;transform:translateX(-50%)}

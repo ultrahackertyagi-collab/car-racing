@@ -11,6 +11,10 @@ let keys={left:false,right:false,gas:false,brake:false,nitro:false};
 let touch={};
 let player,opps=[],entities=[],shakeT=0,shakeAmt=0,countT=0,elapsed=0,msgT=0;
 let spawnAt=0,coinAt=0,result=null;
+let autoGas=true; /* default ON: car khud chalti hai, player sirf steer/nitro kare */
+function syncAutoBtn(){ const b=document.getElementById("btnAutoGas"); if(b){ b.classList.toggle("on",autoGas); b.textContent=autoGas?"⛽ AUTO ON":"⛽ AUTO OFF"; } }
+function toggleAutoGas(){ autoGas=!autoGas; syncAutoBtn(); showMsg(autoGas?"⛽ Auto-Gas ON — car khud chalegi, bas steer karo!":"🛑 Auto-Gas OFF — ab GAS (↑) dabakar rakho"); }
+function ensureCtx(){ if(!ctx){ cv=document.getElementById("raceCanvas"); if(cv) ctx=cv.getContext("2d"); } return ctx; }
 const $=s=>document.querySelector(s);
 
 function mulberry(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -20,6 +24,9 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 function effTop(){ return stats.topSpeed; }
 
 function start(trackObj,carId){
+  ensureCtx();
+  try{ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }catch(e){}
+  keys={left:false,right:false,gas:false,brake:false,nitro:false}; touch={};
   track=trackObj; car=AVR.carById(carId);
   custom=(AVR.state.carCustom[carId]||{});
   stats=AVR.effectiveStats(carId);
@@ -41,7 +48,10 @@ function start(trackObj,carId){
   cancelAnimationFrame(raf); lastTs=performance.now();
   const loop=ts=>{ const dt=Math.min(0.05,(ts-lastTs)/1000); lastTs=ts; if(!paused) update(dt); draw(); raf=requestAnimationFrame(loop); };
   raf=requestAnimationFrame(loop);
+  syncAutoBtn();
   showMsg(`🏁 ${track.name} — ${track.lengthKm} km`);
+  const hint=document.getElementById("raceHint");
+  if(hint) hint.textContent=autoGas?"🚗 Auto-Gas ON hai — bas ◀ ▶ steer karo · SPACE = Nitro":"⌨️ ↑ GAS dabakar rakho · ◀ ▶ steer · SPACE = Nitro";
 }
 function destroy(){ cancelAnimationFrame(raf); raf=null; state="idle"; }
 
@@ -95,7 +105,8 @@ function update(dt){
 
   /* speed physics */
   const accel=(16+stats.acc*0.85)*(usingNitro?1.7:1);
-  if(allKeys("gas")) player.speed += accel*dt*(1-Math.max(0,player.speed)/(curTop*1.15));
+  const gasOn=allKeys("gas") || (autoGas && !allKeys("brake"));
+  if(gasOn) player.speed += accel*dt*(1-Math.max(0,player.speed)/(curTop*1.15));
   else player.speed -= 14*dt;
   if(allKeys("brake")) player.speed -= (38+stats.grp*0.4)*dt;
   if(offroad) player.speed -= 26*dt;
@@ -336,7 +347,7 @@ document.addEventListener("keydown",e=>{
   else if(k==="ArrowRight"||k==="d"||k==="D") keys.right=true;
   else if(k==="ArrowUp"||k==="w"||k==="W") keys.gas=true;
   else if(k==="ArrowDown"||k==="s"||k==="S") keys.brake=true;
-  else if(k===" "){ keys.nitro=true; if(state==="racing") e.preventDefault(); }
+  else if(k===" "){ keys.nitro=true; if(state!=="idle") e.preventDefault(); }
   else if(k==="Escape"&&state==="racing") togglePause();
   if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(k)&&state==="racing") e.preventDefault();
 });
@@ -349,9 +360,19 @@ document.addEventListener("keyup",e=>{
   else if(k===" ") keys.nitro=false;
 });
 window.addEventListener("resize",()=>{});
-document.addEventListener("DOMContentLoaded",()=>{ cv=document.getElementById("raceCanvas"); ctx=cv.getContext("2d"); });
+function clearControls(){ keys={left:false,right:false,gas:false,brake:false,nitro:false}; touch={}; }
+window.addEventListener("mouseup",clearControls);
+window.addEventListener("pointerup",clearControls);
+window.addEventListener("pointercancel",clearControls);
+window.addEventListener("blur",()=>{ clearControls(); if(state==="racing"&&!paused) togglePause(true); });
+document.addEventListener("DOMContentLoaded",()=>{ ensureCtx();
+  const ab=document.getElementById("btnAutoGas"); if(ab) ab.addEventListener("click",e=>{ toggleAutoGas(); e.currentTarget.blur(); });
+  syncAutoBtn();
+  document.querySelectorAll("#touchControls button").forEach(b=>{ b.addEventListener("mousedown",e=>e.preventDefault()); b.addEventListener("touchstart",e=>e.preventDefault(),{passive:false}); });
+});
 /* canvas may already exist if script loaded after DOMContentLoaded */
 if(document.readyState!=="loading"){ cv=document.getElementById("raceCanvas"); if(cv) ctx=cv.getContext("2d"); }
 
-global.RaceGame={start,destroy,togglePause,restartRace,quitRace,touchKey,getState:()=>({state,paused,track,car})};
+global.RaceGame={start,destroy,togglePause,restartRace,quitRace,touchKey,toggleAutoGas,getState:()=>({state,paused,track,car,autoGas,player:player?{dist:Math.round(player.dist),speed:Math.round(player.speed),lane:+player.lane.toFixed(2)}:null})};
+if(document.readyState!=="loading"){ const ab=document.getElementById("btnAutoGas"); if(ab) ab.addEventListener("click",e=>{ toggleAutoGas(); e.currentTarget.blur(); }); syncAutoBtn(); }
 })(window);

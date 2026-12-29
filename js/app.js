@@ -3,6 +3,9 @@
 "use strict";
 const AVR=global.AVR, D=global.AVR_DATA;
 const $=s=>document.querySelector(s);
+/* services ke helpers ke aliases — templates me esc()/toast() bare use hote hain.
+   (Inke bina login ke baad Home render crash ho jata tha — smoke test me pakda gaya.) */
+const esc=AVR.esc, toast=AVR.toast, fmt=AVR.fmt, fmtTime=AVR.fmtTime;
 const S=()=>AVR.state;
 let ui={garageFilter:"ALL",garageOwned:"all",garageQ:"",shopTab:"upgrades",custTab:"paint",custCar:null,lbTab:"world",
         trackQ:"",trackBiome:"all",trackLeague:"all",trackStatus:"all",preCar:null,lastResult:null,doubled:false,detailCar:null,gDetailTab:"upgrades"};
@@ -449,7 +452,7 @@ function renderTrackDetail(idx){
     </div>
   </div>
   <button class="btn btn-primary btn-big btn-block" ${locked?"disabled":""} onclick="startRace(${t.idx})">${locked?"🔒 Locked — pehle pichhla track jeeto":"🏁 START RACE"}</button>
-  <p class="fine-print">Controls: ← → steer · ↑ gas · ↓ brake · SPACE nitro · ESC pause (mobile par touch buttons)</p>`;
+  <p class="fine-print">🚗 Auto-Gas ON hai — car khud chalegi, bas steer karo! Controls: ← → steer · ↑ gas · ↓ brake · SPACE nitro · ESC pause (mobile par ◀ ▶ GAS buttons) · Race me ⛽ AUTO button se Auto-Gas band/on hota hai</p>`;
 }
 function drawTrackMap(idx){
   const cv=$("#trackMap"); if(!cv) return; const t=D.TRACKS[idx], ctx=cv.getContext("2d");
@@ -616,7 +619,7 @@ function toggleBannerAds(){ S().settings.banner=!S().settings.banner; AVR.persis
   document.getElementById("adBanner").classList.toggle("hidden",!S().settings.banner); showPage("profile"); }
 function resetSave(){
   AVR.confirmModal("🗑️ Save Reset?","Saara progress, coins, cars, upgrades delete ho jayega (wahi account, fresh start).","Haan, Reset Karo",()=>{
-    const u=S().user; localStorage.removeItem("avr_save_v2_"+u.uid);
+    const u=S().user; AVR.storage.remove("avr_save_v2_"+u.uid);
     AVR.state=AVR.defaultSave(u); AVR.persist(); toast("↻ Fresh start! 🪙 18,000 coins mile"); showPage("home");
   });
 }
@@ -709,8 +712,8 @@ document.addEventListener("click",e=>{ if(e.target.id==="btnPause") RaceGame.tog
 
 /* ───────────── boot ───────────── */
 function drawAuthCar(){
-  const cv=$("#authCarCanvas"); if(!cv) return;
-  AVR_CARRENDER.drawCarSide(cv,AVR.carById("c24"),{color:"#ff2e63",finish:"gloss",bodykit:"carbon",spoiler:"f1",rims:"neonrim",neon:"cyan"});
+  try{ const cv=$("#authCarCanvas"); if(!cv) return;
+  AVR_CARRENDER.drawCarSide(cv,AVR.carById("c24"),{color:"#ff2e63",finish:"gloss",bodykit:"carbon",spoiler:"f1",rims:"neonrim",neon:"cyan"}); }catch(e){ console.warn("auth car draw failed",e); }
 }
 drawAuthCar();
 global.showPage=showPage; global.UI=ui; global.ui=ui; /* inline handlers me ui.xxx use hota hai */

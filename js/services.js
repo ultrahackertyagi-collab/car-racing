@@ -40,18 +40,24 @@ function defaultSave(user){
 }
 
 /* ───────────── local account store (demo backend) ───────────── */
+const _mem={};
+const storage={
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return (k in _mem)?_mem[k]:null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){ _mem[k]=v; } },
+  remove(k){ try{ localStorage.removeItem(k); }catch(e){} delete _mem[k]; }
+};
 const ACC_KEY="avr_accounts_v1", SES_KEY="avr_session_v1";
-const loadAccs=()=>{ try{return JSON.parse(localStorage.getItem(ACC_KEY))||{}}catch(e){return{}} };
-const saveAccs=a=>localStorage.setItem(ACC_KEY,JSON.stringify(a));
+const loadAccs=()=>{ try{return JSON.parse(storage.get(ACC_KEY))||{}}catch(e){return{}} };
+const saveAccs=a=>storage.set(ACC_KEY,JSON.stringify(a));
 const saveKey=uid=>"avr_save_v2_"+uid;
 
 let S = null;              // current save (state)
 let firebaseReady=false, fbUser=null, fbDb=null, fbAuth=null;
 
-function loadSave(uid){ const raw=localStorage.getItem(saveKey(uid)); return raw?JSON.parse(raw):null; }
+function loadSave(uid){ try{ const raw=storage.get(saveKey(uid)); return raw?JSON.parse(raw):null; }catch(e){ return null; } }
 function persist(){
   if(!S) return;
-  localStorage.setItem(saveKey(S.user.uid), JSON.stringify(S));
+  storage.set(saveKey(S.user.uid), JSON.stringify(S));
   updateTopbar();
   if(firebaseReady && fbUser && fbDb){ // Firestore sync (best-effort)
     try{
@@ -119,12 +125,12 @@ async function authGoogle(profile){
   return finishAuthLogin(profile); // demo account-picker se aaya user
 }
 function authGuest(){
-  let uid=localStorage.getItem("avr_guest_uid");
-  if(!uid){ uid="guest_"+Math.random().toString(36).slice(2,9); localStorage.setItem("avr_guest_uid",uid); }
+  let uid=storage.get("avr_guest_uid");
+  if(!uid){ uid="guest_"+Math.random().toString(36).slice(2,9); storage.set("avr_guest_uid",uid); }
   return finishAuthLogin({uid,name:"Guest Racer",email:"",provider:"guest",country:"India",avatarColor:"#7c5cff"});
 }
 function finishAuthLogin(profile){
-  localStorage.setItem(SES_KEY, JSON.stringify(profile));
+  storage.set(SES_KEY, JSON.stringify(profile));
   S = loadSave(profile.uid) || defaultSave(profile);
   S.user = Object.assign({}, S.user, profile); // name/avatar fresh rakho
   if(!S.user.avatarColor) S.user.avatarColor = D.AVATAR_COLORS[0];
@@ -132,12 +138,12 @@ function finishAuthLogin(profile){
   return S;
 }
 function restoreSession(){
-  try{ const p=JSON.parse(localStorage.getItem(SES_KEY)); if(p && p.uid){ S=loadSave(p.uid); if(S) return true; } }catch(e){}
+  try{ const p=JSON.parse(storage.get(SES_KEY)); if(p && p.uid){ S=loadSave(p.uid); if(S) return true; } }catch(e){}
   return false;
 }
 function logout(){
   try{ if(firebaseReady && fbAuth) global._fb.authMod.signOut(fbAuth); }catch(e){}
-  localStorage.removeItem(SES_KEY); S=null; fbUser=null;
+  storage.remove(SES_KEY); S=null; fbUser=null;
   document.getElementById("view-main").classList.add("hidden");
   document.getElementById("view-race").classList.add("hidden");
   document.getElementById("view-auth").classList.remove("hidden");
@@ -146,13 +152,15 @@ function logout(){
   window.scrollTo(0,0);
 }
 
-/* demo account seed */
+/* demo account seed (kabhi crash na kare) */
 (function seedDemo(){
-  const accs=loadAccs();
-  if(!accs["demo@apexracing.gg"]){
-    accs["demo@apexracing.gg"]={pass:hash("demo123"),profile:{uid:"demo_uid",name:"Velocity King",email:"demo@apexracing.gg",provider:"email",country:"India",avatarColor:"#ff2e63"}};
-    saveAccs(accs);
-  }
+  try{
+    const accs=loadAccs();
+    if(!accs["demo@apexracing.gg"]){
+      accs["demo@apexracing.gg"]={pass:hash("demo123"),profile:{uid:"demo_uid",name:"Velocity King",email:"demo@apexracing.gg",provider:"email",country:"India",avatarColor:"#ff2e63"}};
+      saveAccs(accs);
+    }
+  }catch(e){ console.warn("demo seed failed",e); }
 })();
 
 /* ───────────── car performance (base + upgrades + kit) ───────────── */
@@ -244,5 +252,5 @@ global.closeModal = closeModal; global.openModal = openModal; /* inline onclick=
 global.AVR = { $, fmt, fmtTime, esc, toast, hash, levelInfo, defaultSave, loadSave, persist,
   playerScore, initFirebase, authLogin, authRegister, authGoogle, authGuest, restoreSession, logout,
   carById, effectiveStats, performanceRating, AdService, leaderboard, openModal, closeModal,
-  confirmModal, updateTopbar, spend, grantXP, get state(){return S;}, set state(v){S=v;}, isFirebase:()=>firebaseReady };
+  confirmModal, updateTopbar, spend, grantXP, storage, get state(){return S;}, set state(v){S=v;}, isFirebase:()=>firebaseReady };
 })(window);

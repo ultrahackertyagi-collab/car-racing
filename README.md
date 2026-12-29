@@ -29,7 +29,7 @@ Browser me kholo → Guest / Demo (`demo@apexracing.gg` / `demo123`) / Sign Up /
 | 📺 **Ads** | AdMob placements ready: banner, interstitial (race ke baad), rewarded (free coins/gems, 2× rewards) — abhi demo ads |
 | 🏁 **Race Gameplay** | Pseudo-3D canvas racing: 5 AI rivals, traffic, coins, nitro pickups, crashes, countdown, touch controls |
 
-**Controls:** `← →` steer · `↑` accelerate · `↓` brake · `SPACE` nitro · `ESC` pause (mobile: touch buttons)
+**Controls:** 🚗 **Auto-Gas ON by default** — car khud chalti hai, bas `← →` steer karo! · `↑` gas · `↓` brake · `SPACE` nitro · `ESC` pause · mobile touch buttons · race me `⛽ AUTO` button se Auto-Gas on/off
 
 ## 🗂️ Structure
 ```
