@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Apex Velocity Racing — Car Racing Game</title>
+<meta name="description" content="Apex Velocity Racing: 250 tracks, 32 cars, upgrades, shop, worldwide leaderboard. Package com.kptyagi.carracing">
+<meta name="theme-color" content="#070812">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏎️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="ambient"></div>
+
+<!-- ══════════ TOP BAR (in-game) ══════════ -->
+<header id="topbar" class="hidden">
+  <button class="brand" onclick="showPage('home')" aria-label="Home">
+    <span class="brand-ico">🏎️</span>
+    <span class="brand-txt">APEX<em>VELOCITY</em></span>
+  </button>
+  <div class="currency">
+    <button class="chip" onclick="showPage('shop')" title="Coins">🪙 <b id="uiCoins">0</b><span class="plus">+</span></button>
+    <button class="chip gem" onclick="showPage('shop')" title="Gems">💎 <b id="uiGems">0</b><span class="plus">+</span></button>
+    <button class="chip lvl" onclick="showPage('profile')" title="Player level"><span id="uiLevel">Lv 1</span></button>
+    <button class="avatar-sm" id="uiAvatar" onclick="showPage('profile')">A</button>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ══════════ AUTH / LOGIN ══════════ -->
+  <section id="view-auth" class="view">
+    <div class="auth-wrap">
+      <div class="auth-hero">
+        <div class="logo-badge">🏎️</div>
+        <h1>APEX <span>VELOCITY</span> RACING</h1>
+        <p class="tagline">250 Tracks • 32 Cars • Worldwide Leaderboard 🇮🇳🌍</p>
+        <div class="hero-badges">
+          <span>🛣️ 250 Tracks</span><span>🚗 32 Cars</span><span>🏆 Global Ranks</span><span>🔧 Full Upgrades</span>
+        </div>
+        <canvas id="authCarCanvas" width="640" height="210"></canvas>
+        <div class="auth-features">
+          <div>⚡ <b>Nitro street racing</b><small>Traffic dodge, AI rivals &amp; 5 biomes</small></div>
+          <div>🔧 <b>Engine • Suspension • Tyres</b><small>Upgrade every car your way</small></div>
+          <div>🎨 <b>Paints, body kits &amp; spoilers</b><small>Make it yours — neon underglow too</small></div>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="seg" id="authSeg">
+          <button class="active" data-authmode="login" onclick="setAuthMode('login',this)">Login</button>
+          <button data-authmode="register" onclick="setAuthMode('register',this)">Sign Up</button>
+        </div>
+        <form id="authForm" autocomplete="on">
+          <label id="nameField" class="hidden">Driver name
+            <input id="authName" type="text" placeholder="e.g. Kunal Tyagi" maxlength="24">
+          </label>
+          <label>Email
+            <input id="authEmail" type="email" placeholder="you@example.com" required>
+          </label>
+          <label>Password
+            <input id="authPass" type="password" placeholder="••••••••" minlength="6" required>
+          </label>
+          <p id="authErr" class="form-err"></p>
+          <button class="btn btn-primary btn-block" id="authSubmit" type="submit">🏁 LOGIN &amp; RACE</button>
+        </form>
+
+        <div class="divider"><span>or continue with</span></div>
+        <button class="btn btn-google btn-block" onclick="googleLogin()"><span class="g-icon">G</span> Continue with Google</button>
+        <button class="btn btn-ghost btn-block" onclick="guestLogin()">👤 Play as Guest</button>
+
+        <div class="demo-box">
+          <b>🧪 Demo account (1-click test)</b>
+          <p>demo@apexracing.gg · password <code>demo123</code></p>
+          <button class="btn btn-sm btn-ghost" onclick="fillDemo()">Auto-fill demo login</button>
+        </div>
+        <p class="fine-print">Login data &amp; cloud save via Firebase Auth + Firestore when keys are added<br><code>firebase-config.js</code> · Package <code>com.kptyagi.carracing</code></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ MAIN APP ══════════ -->
+  <section id="view-main" class="view hidden">
+    <div id="page"></div>
+    <div style="height:96px"></div>
+    <nav id="bottomNav">
+      <button data-nav="home" onclick="showPage('home')"><span>🏠</span>Home</button>
+      <button data-nav="tracks" onclick="showPage('tracks')"><span>🛣️</span>Tracks</button>
+      <button class="nav-race" data-nav="garage" onclick="showPage('garage')"><span>🚗</span>Garage</button>
+      <button data-nav="shop" onclick="showPage('shop')"><span>🛒</span>Shop</button>
+      <button data-nav="leaderboard" onclick="showPage('leaderboard')"><span>🏆</span>Ranks</button>
+    </nav>
+  </section>
+
+  <!-- ══════════ RACE ══════════ -->
+  <section id="view-race" class="view hidden">
+    <div id="raceWrap">
+      <canvas id="raceCanvas" width="960" height="540"></canvas>
+      <div id="raceHUD">
+        <div class="hud-left">
+          <div class="hud-pos"><small>POSITION</small><b id="hudPos">6<span>/6</span></b></div>
+          <div class="hud-box"><small>TIME</small><b id="hudTime">0:00.000</b></div>
+          <div class="hud-box"><small>DISTANCE</small><b id="hudDist">0%</b></div>
+        </div>
+        <div class="hud-right">
+          <div class="hud-box"><small>🪙 COINS</small><b id="hudCoins">0</b></div>
+          <div class="hud-box nitro-box"><small>NITRO</small><div class="nitro-bar"><i id="hudNitro"></i></div></div>
+          <button class="hud-btn" id="btnPause" title="Pause">⏸</button>
+        </div>
+        <div class="hud-progress"><i id="hudProgFill"></i><span id="hudProgCar">🏎️</span></div>
+        <div id="raceCountdown"></div>
+        <div id="raceMsg"></div>
+        <div class="hud-speed">
+          <b id="hudSpeed">0</b><small>KM/H</small>
+        </div>
+      </div>
+
+      <div id="touchControls">
+        <div class="tc-left">
+          <button id="tcLeft" ontouchstart="touchKey('left',true)" ontouchend="touchKey('left',false)" onmousedown="touchKey('left',true)" onmouseup="touchKey('left',false)">◀</button>
+          <button id="tcRight" ontouchstart="touchKey('right',true)" ontouchend="touchKey('right',false)" onmousedown="touchKey('right',true)" onmouseup="touchKey('right',false)">▶</button>
+        </div>
+        <div class="tc-right">
+          <button id="tcNitro" ontouchstart="touchKey('nitro',true)" ontouchend="touchKey('nitro',false)" onmousedown="touchKey('nitro',true)" onmouseup="touchKey('nitro',false)">🔥</button>
+          <button id="tcBrake" ontouchstart="touchKey('brake',true)" ontouchend="touchKey('brake',false)" onmousedown="touchKey('brake',true)" onmouseup="touchKey('brake',false)">BRAKE</button>
+          <button id="tcGas" ontouchstart="touchKey('gas',true)" ontouchend="touchKey('gas',false)" onmousedown="touchKey('gas',true)" onmouseup="touchKey('gas',false)">GAS</button>
+        </div>
+      </div>
+
+      <div id="pauseMenu" class="overlay hidden">
+        <div class="modal-card">
+          <h2>⏸ Paused</h2>
+          <button class="btn btn-primary btn-block" onclick="togglePause(false)">▶ Resume</button>
+          <button class="btn btn-ghost btn-block" onclick="togglePause(false);restartRace()">↻ Restart Race</button>
+          <button class="btn btn-danger btn-block" onclick="quitRace()">🏠 Quit Race</button>
+          <p class="fine-print">Keys: ←→ steer · ↑ gas · ↓ brake · SPACE nitro · ESC pause</p>
+        </div>
+      </div>
+
+      <div id="finishMenu" class="overlay hidden">
+        <div class="modal-card finish-card">
+          <div id="finishPos" class="finish-pos">1st</div>
+          <h2 id="finishTitle">You Win! 🏆</h2>
+          <p id="finishSub" class="finish-sub">Track complete</p>
+          <div class="finish-rows" id="finishRows"></div>
+          <div id="finishStars" class="stars"></div>
+          <button class="btn btn-primary btn-block" id="btnNextTrack" onclick="finishNext()">Next Track ▶</button>
+          <div class="btn-row">
+            <button class="btn btn-ghost" onclick="restartRace()">↻ Replay</button>
+            <button class="btn btn-ghost" onclick="closeFinish('garage')">🚗 Garage</button>
+            <button class="btn btn-ghost" onclick="closeFinish('tracks')">🛣️ Tracks</button>
+          </div>
+          <button class="btn btn-ad btn-block" id="btnDoubleReward" onclick="doubleRewardAd()">📺 Watch Ad — Double Rewards 2×</button>
+        </div>
+      </div>
+    </div>
+    <p class="race-keys-hint">⌨️ ← → Steer &nbsp;·&nbsp; ↑ Accelerate &nbsp;·&nbsp; ↓ Brake &nbsp;·&nbsp; SPACE Nitro &nbsp;·&nbsp; ESC Pause &nbsp;|&nbsp; 📱 Touch buttons on mobile</p>
+  </section>
+</main>
+
+<!-- AdMob-style banner (demo placement) -->
+<div id="adBanner" class="hidden"><span class="ad-tag">AD</span><span id="adBannerText">🚀 Turbo Fuel X — Race faster today!</span><button onclick="document.getElementById('adBanner').classList.add('hidden')">✕</button></div>
+
+<!-- Generic modal -->
+<div id="modal" class="overlay hidden"><div class="modal-card" id="modalCard"></div></div>
+<div id="toast"></div>
+
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/services.js"></script>
+<script src="js/car-render.js"></script>
+<script src="js/game.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

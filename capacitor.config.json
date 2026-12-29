@@ -1,0 +1,11 @@
+{
+  "app": {
+    "appId": "com.kptyagi.carracing",
+    "appName": "Apex Velocity Racing",
+    "webDir": ".",
+    "backgroundColor": "#070812"
+  },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 1200, "backgroundColor": "#070812" }
+  }
+}

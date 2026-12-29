@@ -1,0 +1,21 @@
+{
+  "name": "apex-velocity-racing",
+  "version": "1.0.0",
+  "packageId": "com.kptyagi.carracing",
+  "description": "Apex Velocity Racing — 250 tracks, 32 cars, upgrades, shop, worldwide leaderboard. Firebase login + AdMob ready.",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8000 --bind 0.0.0.0",
+    "cap:add-android": "npx cap add android",
+    "cap:sync": "npx cap sync",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/android": "^6.0.0",
+    "firebase": "^10.12.5"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}
