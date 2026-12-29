@@ -27,7 +27,7 @@ Browser me kholo → Guest / Demo (`demo@apexracing.gg` / `demo123`) / Sign Up /
 | 🏆 **Leaderboard** | Worldwide / India / Friends tabs, rank, score = XP + wins + races |
 | 👤 **Profile & 📊 Stats** | Name/country/avatar edit, saari stats, 12 achievements, recent races |
 | 📺 **Ads** | AdMob placements ready: banner, interstitial (race ke baad), rewarded (free coins/gems, 2× rewards) — abhi demo ads |
-| 🏁 **Race Gameplay** | Pseudo-3D canvas racing: 5 AI rivals, traffic, coins, nitro pickups, crashes, countdown, touch controls |
+| 🏁 **Race Gameplay** | 🧊 **Real 3D engine (Three.js, default)** — 3D track/cars/world, PBR paint, dynamic chase camera, shadows, motion blur + grading; 🕹️ 2D Classic mode bhi hai. 5 AI rivals, traffic, coins, nitro pickups, crashes, countdown, touch controls |
 | 🛠 **Advanced Graphics FX** | Perlin Noise · Inverse Kinematics (garage robot arm) · Splat Mapping · Water Shader · Poisson Scatter · Wind Shader · Atmospheric Scattering · PBR Materials · Motion Blur + Color Grading — live demos **FX Lab** page me (docs/GRAPHICS_FX.md) |
 
 **Controls:** 🚗 **Auto-Gas ON by default** — car khud chalti hai, bas `← →` steer karo! · `↑` gas · `↓` brake · `SPACE` nitro · `ESC` pause · mobile touch buttons · race me `⛽ AUTO` button se Auto-Gas on/off

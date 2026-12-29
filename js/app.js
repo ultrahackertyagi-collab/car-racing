@@ -7,8 +7,10 @@ const $=s=>document.querySelector(s);
    (Inke bina login ke baad Home render crash ho jata tha — smoke test me pakda gaya.) */
 const esc=AVR.esc, toast=AVR.toast, fmt=AVR.fmt, fmtTime=AVR.fmtTime;
 const S=()=>AVR.state;
+let activeEngine='2d';
+function destroyActiveRace(){ if(activeEngine==='3d'&&window.Race3D) Race3D.destroy(); else if(window.RaceGame) RaceGame.destroy(); }
 let ui={garageFilter:"ALL",garageOwned:"all",garageQ:"",shopTab:"upgrades",custTab:"paint",custCar:null,lbTab:"world",
-        trackQ:"",trackBiome:"all",trackLeague:"all",trackStatus:"all",preCar:null,lastResult:null,doubled:false,detailCar:null,gDetailTab:"upgrades",ikArm:true,fxGrade:"cinematic",fxWind:1,fxFog:0.002,fxBlur:0.35,fxPoissonSeed:42};
+        trackQ:"",trackBiome:"all",trackLeague:"all",trackStatus:"all",preCar:null,lastResult:null,doubled:false,detailCar:null,gDetailTab:"upgrades",ikArm:true,raceMode:"3d",fxGrade:"cinematic",fxWind:1,fxFog:0.002,fxBlur:0.35,fxPoissonSeed:42};
 
 /* ───────────── small renders ───────────── */
 const clsRank={D:0,C:1,B:2,A:3,S:4,SS:5,HYPER:6};
@@ -454,7 +456,13 @@ function renderTrackDetail(idx){
       <p class="small muted">Top speed ${st.topSpeed} km/h · ${esc(car.engine)} · ${car.drive}</p>
     </div>
   </div>
-  <button class="btn btn-primary btn-big btn-block" ${locked?"disabled":""} onclick="startRace(${t.idx})">${locked?"🔒 Locked — pehle pichhla track jeeto":"🏁 START RACE"}</button>
+  <div class="card mt"><h3 style="font-family:Orbitron;margin-bottom:8px">🏎️ Race Mode Chuno</h3>
+    <div class="btn-row" style="margin-top:0">
+      <button class="btn ${ui.raceMode==='3d'?'btn-primary':'btn-ghost'}" onclick="ui.raceMode='3d';showPage('trackDetail',${t.idx})">🧊 3D Ultra</button>
+      <button class="btn ${ui.raceMode==='2d'?'btn-primary':'btn-ghost'}" onclick="ui.raceMode='2d';showPage('trackDetail',${t.idx})">🕹️ 2D Classic</button>
+    </div>
+    <p class="small muted" style="margin-top:8px">${ui.raceMode==='3d'?'🧊 <b>3D Ultra:</b> real 3D duniya, PBR sports cars, dynamic camera, samundar/pahad, motion blur + color grading. Wahi cars/upgrades/customization yahan lagte hain!':'🕹️ <b>2D Classic:</b> halka canvas mode — purana turbo-2D racing (kamzor device ke liye best).'}</p></div>
+  <button class="btn btn-primary btn-big btn-block" ${locked?"disabled":""} onclick="startRace(${t.idx})">${locked?"🔒 Locked — pehle pichhla track jeeto":(ui.raceMode==='3d'?"🏁 START 3D RACE":"🏁 START RACE")}</button>
   <p class="fine-print">🚗 Auto-Gas ON hai — car khud chalegi, bas steer karo! Controls: ← → steer · ↑ gas · ↓ brake · SPACE nitro · ESC pause (mobile par ◀ ▶ GAS buttons) · Race me ⛽ AUTO button se Auto-Gas band/on hota hai</p>`;
 }
 function drawTrackMap(idx){
@@ -474,7 +482,17 @@ function drawTrackMap(idx){
 function startRace(idx){
   const t=D.TRACKS[idx];
   if(trackLocked(t)){ trackLockedMsg(idx); return; }
-  RaceGame.start(t,ui.preCar||S().selectedCar);
+  const carId=ui.preCar||S().selectedCar;
+  if(ui.raceMode==='3d'){
+    if(window.Race3D&&window.Race3D.ready){
+      activeEngine='3d';
+      window.Race3D.start(t,carId);
+      return;
+    }
+    toast('🧊 3D engine load ho raha hai ya available nahi — 2D Classic race start ho gaya (thodi der baad 3D ready hoga, dobara try karo)');
+  }
+  activeEngine='2d';
+  RaceGame.start(t,carId);
 }
 
 /* ═══════════════ RACE FINISH ═══════════════ */
@@ -532,7 +550,7 @@ function doubleRewardAd(){
 }
 function closeFinish(page){
   const res=ui.lastResult;
-  RaceGame.destroy();
+  destroyActiveRace();
   $("#finishMenu").classList.add("hidden");
   $("#view-race").classList.add("hidden");
   $("#view-main").classList.remove("hidden"); $("#topbar").classList.remove("hidden");
@@ -544,7 +562,7 @@ function finishNext(){
   $("#finishMenu").classList.add("hidden");
   /* interstitial ad race ke baad (demo me 3s skip) */
   AVR.AdService.interstitial(()=>{
-    RaceGame.destroy();
+    destroyActiveRace();
     $("#view-race").classList.add("hidden"); $("#view-main").classList.remove("hidden"); $("#topbar").classList.remove("hidden");
     const nxt=Math.min(res.track.idx+1,249);
     ui.preCar=S().selectedCar;
@@ -999,7 +1017,7 @@ function startFxLab(){
 
 
 /* pause button */
-document.addEventListener("click",e=>{ if(e.target.id==="btnPause") RaceGame.togglePause(); });
+document.addEventListener("click",e=>{ if(e.target.id==="btnPause") window.togglePause(); });
 
 /* ───────────── boot ───────────── */
 function drawAuthCar(){
@@ -1018,8 +1036,11 @@ global.rewardedCoins=rewardedCoins; global.rewardedGems=rewardedGems; global.buy
 global.saveProfileName=saveProfileName; global.saveProfileCountry=saveProfileCountry; global.saveAvatarColor=saveAvatarColor;
 global.toggleBannerAds=toggleBannerAds; global.resetSave=resetSave;
 global.toggleIkArm=toggleIkArm; global.setFxGrade=setFxGrade; global.regenPoisson=regenPoisson;
-global.togglePause=(f)=>RaceGame.togglePause(f); global.restartRace=()=>RaceGame.restartRace();
-global.quitRace=()=>RaceGame.quitRace(); global.touchKey=(k,v)=>RaceGame.touchKey(k,v);
+global.togglePause=(f)=>{ if(activeEngine==='3d'&&window.Race3D) Race3D.togglePause(f); else RaceGame.togglePause(f); };
+global.restartRace=()=>{ if(activeEngine==='3d'&&window.Race3D) Race3D.restartRace(); else RaceGame.restartRace(); };
+global.quitRace=()=>{ if(activeEngine==='3d'&&window.Race3D) Race3D.quitRace(); else RaceGame.quitRace(); };
+global.touchKey=(k,v)=>{ if(activeEngine==='3d'&&window.Race3D) Race3D.touchKey(k,v); else RaceGame.touchKey(k,v); };
+global.getActiveEngine=()=>activeEngine;
 
 (async function boot(){
   await AVR.initFirebase();

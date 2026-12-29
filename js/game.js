@@ -507,8 +507,8 @@ window.addEventListener("pointerup",clearControls);
 window.addEventListener("pointercancel",clearControls);
 window.addEventListener("blur",()=>{ clearControls(); if(state==="racing"&&!paused) togglePause(true); });
 document.addEventListener("DOMContentLoaded",()=>{ ensureCtx();
-  const ab=document.getElementById("btnAutoGas"); if(ab) ab.onclick=e=>{ toggleAutoGas(); e.currentTarget.blur(); };
-  const gb=document.getElementById("btnGrade"); if(gb) gb.onclick=e=>{ cycleGrade(); e.currentTarget.blur(); };
+  const ab=document.getElementById("btnAutoGas"); if(ab) ab.onclick=e=>{ if(window.Race3D&&Race3D.isActive&&Race3D.isActive()) Race3D.toggleAutoGas(); else toggleAutoGas(); e.currentTarget.blur(); };
+  const gb=document.getElementById("btnGrade"); if(gb) gb.onclick=e=>{ if(window.Race3D&&Race3D.isActive&&Race3D.isActive()) Race3D.cycleGrade(); else cycleGrade(); e.currentTarget.blur(); };
   syncAutoBtn();
   document.querySelectorAll("#touchControls button").forEach(b=>{ b.addEventListener("mousedown",e=>e.preventDefault()); b.addEventListener("touchstart",e=>e.preventDefault(),{passive:false}); });
 });
@@ -516,5 +516,5 @@ document.addEventListener("DOMContentLoaded",()=>{ ensureCtx();
 if(document.readyState!=="loading"){ cv=document.getElementById("raceCanvas"); if(cv) ctx=cv.getContext("2d"); }
 
 global.RaceGame={start,destroy,togglePause,restartRace,quitRace,touchKey,toggleAutoGas,getState:()=>({state,paused,track,car,autoGas,player:player?{dist:Math.round(player.dist),speed:Math.round(player.speed),lane:+player.lane.toFixed(2)}:null})};
-if(document.readyState!=="loading"){ const ab=document.getElementById("btnAutoGas"); if(ab) ab.onclick=e=>{ toggleAutoGas(); e.currentTarget.blur(); }; const gb=document.getElementById("btnGrade"); if(gb) gb.onclick=e=>{ cycleGrade(); e.currentTarget.blur(); }; syncAutoBtn(); }
+if(document.readyState!=="loading"){ const ab=document.getElementById("btnAutoGas"); if(ab) ab.onclick=e=>{ if(window.Race3D&&Race3D.isActive&&Race3D.isActive()) Race3D.toggleAutoGas(); else toggleAutoGas(); e.currentTarget.blur(); }; const gb=document.getElementById("btnGrade"); if(gb) gb.onclick=e=>{ if(window.Race3D&&Race3D.isActive&&Race3D.isActive()) Race3D.cycleGrade(); else cycleGrade(); e.currentTarget.blur(); }; syncAutoBtn(); }
 })(window);
