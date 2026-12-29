@@ -42,10 +42,7 @@ function drawCarSide(cv, car, custom){
   ctx.restore();
 
   /* paint gradient by finish */
-  const paint=ctx.createLinearGradient(0,roofY,0,ground);
-  if(finish==="matte"){ paint.addColorStop(0,shade(col,18)); paint.addColorStop(.55,col); paint.addColorStop(1,shade(col,-24)); }
-  else if(finish==="chrome"){ paint.addColorStop(0,"#ffffff"); paint.addColorStop(.3,shade(col,80)); paint.addColorStop(.55,col); paint.addColorStop(.8,shade(col,60)); paint.addColorStop(1,shade(col,-10)); }
-  else { paint.addColorStop(0,shade(col,52)); paint.addColorStop(.38,shade(col,14)); paint.addColorStop(.72,col); paint.addColorStop(1,shade(col,-38)); }
+  const paint=(global.AVR_FX?global.AVR_FX.pbrGradient(ctx,0,roofY,0,ground,col,finish):(()=>{ const g=ctx.createLinearGradient(0,roofY,0,ground); g.addColorStop(0,shade(col,52)); g.addColorStop(.4,col); g.addColorStop(1,shade(col,-38)); return g; })());
 
   /* ── body silhouette ── */
   ctx.beginPath();
@@ -79,7 +76,7 @@ function drawCarSide(cv, car, custom){
     ctx.save(); ctx.beginPath();
     ctx.moveTo(x0+4,H*0.52); ctx.quadraticCurveTo(W*0.5,H*0.40,x1-6,H*0.54);
     ctx.lineTo(x1-6,H*0.60); ctx.quadraticCurveTo(W*0.5,H*0.47,x0+4,H*0.58); ctx.closePath();
-    ctx.fillStyle="rgba(255,255,255,.20)"; ctx.fill(); ctx.restore();
+    ctx.fillStyle=`rgba(255,255,255,${global.AVR_FX?global.AVR_FX.specularStrength(finish):0.2})`; ctx.fill(); ctx.restore();
   }
   /* metallic flake sparkle */
   if(finish==="metallic"){ ctx.fillStyle="rgba(255,255,255,.5)";
@@ -190,8 +187,7 @@ function drawRearCar(ctx,x,y,w,h,carLike,custom,opts){
   ctx.fillStyle="#0a0c12";
   ctx.fillRect(-w*0.52,-h*0.08,w*0.16,h*0.52); ctx.fillRect(w*0.36,-h*0.08,w*0.16,h*0.52);
   /* body */
-  const bg=ctx.createLinearGradient(0,-h*0.5,0,h*0.5);
-  bg.addColorStop(0,shade(col,55)); bg.addColorStop(.45,col); bg.addColorStop(1,shade(col,-42));
+  const bg=(global.AVR_FX?global.AVR_FX.pbrGradient(ctx,0,-h*0.5,0,h*0.5,col,(custom&&custom.finish)||"gloss"):(function(){ const g=ctx.createLinearGradient(0,-h*0.5,0,h*0.5); g.addColorStop(0,shade(col,55)); g.addColorStop(.45,col); g.addColorStop(1,shade(col,-42)); return g; })());
   ctx.beginPath();
   ctx.moveTo(-w*0.5,h*0.42);
   ctx.lineTo(-w*0.52,-h*0.05); ctx.quadraticCurveTo(-w*0.5,-h*0.18,-w*0.36,-h*0.2);

@@ -311,3 +311,14 @@ kbd{background:#0a0d22;border:1px solid var(--line);border-bottom-width:2px;bord
   .hud-box{min-width:66px;padding:6px 9px}.nitro-bar{width:64px}
   .hud-speed b{font-size:38px}
 }
+
+/* ── FX Lab (advanced graphics demos) ── */
+.fx-canvas{width:100%;height:auto;display:block;border-radius:12px;background:#0a0d22;border:1px solid var(--line)}
+.fx-card h3{font-family:'Orbitron';font-size:16px;margin-bottom:4px}
+.fx-card p{color:var(--mut);font-size:12.5px;line-height:1.5;margin-bottom:10px}
+.fx-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.fx-controls label{font-size:12px;font-weight:800;color:var(--mut)}
+.fx-controls input[type=range]{accent-color:var(--pink);width:130px}
+.fx-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:800;color:var(--mut);margin-top:8px}
+.fx-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#btnGrade{width:auto}
